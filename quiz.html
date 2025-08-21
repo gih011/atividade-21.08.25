@@ -1,0 +1,298 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avaliação: Como Treinar o Seu Dragão</title>
+    <style>
+        /* Estilização inspirada em Como Treinar o Seu Dragão */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-image: url('https://tm.ibxk.com.br/2025/06/23/23121544569013.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            border: 2px solid #4a7043;
+        }
+
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #4a7043, #2a4d3e);
+            color: white;
+            padding: 15px;
+            border-radius: 10px 10px 0 0;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2em;
+        }
+
+        .header p {
+            margin: 5px 0;
+            font-size: 1.2em;
+        }
+
+        #pergunta {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #2a4d3e;
+            font-weight: bold;
+        }
+
+        .alternativa {
+            margin: 10px 0;
+            padding: 10px;
+            background: #e6f0e6;
+            border: 1px solid #4a7043;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .alternativa:hover {
+            background: #d1e0d1;
+        }
+
+        .alternativa input {
+            margin-right: 10px;
+        }
+
+        #botaoEnviar {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            background: #4a7043;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background 0.3s;
+        }
+
+        #botaoEnviar:hover {
+            background: #2a4d3e;
+        }
+
+        #resultado {
+            text-align: center;
+            font-size: 1.2em;
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        /* Estilo para mensagem de acerto */
+        .resultado-positivo {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        /* Estilo para mensagem de erro */
+        .resultado-negativo {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Avaliação: Como Treinar o Seu Dragão</h1>
+            <p>Aluno: Geovana Carrera Colonhesi | Número de Chamada: 10</p>
+        </div>
+        <div id="pergunta"></div>
+        <div id="alternativas"></div>
+        <button id="botaoEnviar">Enviar</button>
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        // Array de perguntas com tema "Como Treinar o Seu Dragão"
+        const perguntas = [
+            {
+                texto: "Qual é o principal obstáculo que Soluço enfrenta para criar um vínculo com Banguela?",
+                alternativas: [
+                    { texto: "A falta de comida na ilha de Berk", correta: false },
+                    { texto: "O preconceito dos vikings contra dragões", correta: true },
+                    { texto: "A ausência de habilidades de combate", correta: false },
+                    { texto: "A dificuldade em voar com Banguela", correta: false }
+                ]
+            },
+            {
+                texto: "O que o treinamento de dragões ensina sobre a relação entre humanos e outras espécies?",
+                alternativas: [
+                    { texto: "Que a dominação é a única forma de convivência", correta: false },
+                    { texto: "Que a confiança mútua pode superar conflitos", correta: true },
+                    { texto: "Que dragões são sempre perigosos", correta: false },
+                    { texto: "Que humanos devem temer dragões", correta: false }
+                ]
+            },
+            {
+                texto: "Por que Banguela inicialmente resiste à aproximação de Soluço?",
+                alternativas: [
+                    { texto: "Porque ele não gosta de humanos", correta: false },
+                    { texto: "Porque ele foi ferido e teme ser machucado novamente", correta: true },
+                    { texto: "Porque ele prefere viver sozinho", correta: false },
+                    { texto: "Porque ele não entende Soluço", correta: false }
+                ]
+            },
+            {
+                texto: "Qual lição Soluço aprende ao observar o comportamento dos dragões?",
+                alternativas: [
+                    { texto: "Que dragões só obedecem por medo", correta: false },
+                    { texto: "Que cada dragão tem uma personalidade única", correta: true },
+                    { texto: "Que dragões não podem ser treinados", correta: false },
+                    { texto: "Que todos os dragões são iguais", correta: false }
+                ]
+            },
+            {
+                texto: "Como a amizade entre Soluço e Banguela impacta a comunidade de Berk?",
+                alternativas: [
+                    { texto: "Causa mais conflitos entre os vikings", correta: false },
+                    { texto: "Inspira a paz e a coexistência com dragões", correta: true },
+                    { texto: "Faz os vikings abandonarem a ilha", correta: false },
+                    { texto: "Não tem impacto significativo", correta: false }
+                ]
+            }
+        ];
+
+        // Índice da pergunta atual
+        let perguntaAtual = 0;
+        let pontuacao = 0;
+
+        // Função para exibir a pergunta atual no DOM
+        function mostraPergunta() {
+            const perguntaElement = document.getElementById('pergunta');
+            perguntaElement.textContent = `${perguntaAtual + 1}. ${perguntas[perguntaAtual].texto}`;
+        }
+
+        // Função para exibir as alternativas como botões de rádio
+        function mostraAlternativas() {
+            const alternativasElement = document.getElementById('alternativas');
+            alternativasElement.innerHTML = ''; // Limpa alternativas anteriores
+
+            perguntas[perguntaAtual].alternativas.forEach((alternativa, index) => {
+                const div = document.createElement('div');
+                div.className = 'alternativa';
+                div.innerHTML = `
+                    <input type="radio" name="alternativa" id="alt${index}" value="${index}">
+                    <label for="alt${index}">${alternativa.texto}</label>
+                `;
+                alternativasElement.appendChild(div);
+            });
+        }
+
+        // Função para verificar a resposta e avançar
+        function enviarAvaliacao() {
+            const selecionada = document.querySelector('input[name="alternativa"]:checked');
+            const resultadoElement = document.getElementById('resultado');
+
+            if (!selecionada) {
+                resultadoElement.textContent = "Por favor, selecione uma alternativa!";
+                resultadoElement.className = 'resultado-negativo';
+                return;
+            }
+
+            const indiceSelecionado = parseInt(selecionada.value);
+            const correta = perguntas[perguntaAtual].alternativas[indiceSelecionado].correta;
+
+            if (correta) {
+                pontuacao++;
+                resultadoElement.textContent = "Resposta correta! Parabéns!";
+                resultadoElement.className = 'resultado-positivo';
+            } else {
+                resultadoElement.textContent = "Resposta errada! Tente novamente na próxima.";
+                resultadoElement.className = 'resultado-negativo';
+            }
+
+            // Avança para a próxima pergunta ou mostra o resultado final
+            perguntaAtual++;
+            if (perguntaAtual < perguntas.length) {
+                setTimeout(() => {
+                    mostraPergunta();
+                    mostraAlternativas();
+                    resultadoElement.textContent = '';
+                    resultadoElement.className = '';
+                }, 1000);
+            } else {
+                setTimeout(() => {
+                    const percentual = (pontuacao / perguntas.length) * 100;
+                    let mensagem = `Fim da avaliação! Sua pontuação: ${pontuacao} de ${perguntas.length} (${percentual.toFixed(2)}%). `;
+                    if (percentual === 100) {
+                        mensagem += "Você é um verdadeiro treinador de dragões!";
+                    } else if (percentual >= 60) {
+                        mensagem += "Bom trabalho, você está no caminho para ser um mestre dos dragões!";
+                    } else {
+                        mensagem += "Continue treinando com seu dragão para melhorar!";
+                    }
+                    resultadoElement.textContent = mensagem;
+                    resultadoElement.className = 'resultado-positivo';
+                    document.getElementById('botaoEnviar').disabled = true;
+                }, 1000);
+            }
+        }
+
+        // Inicializa a primeira pergunta
+        mostraPergunta();
+        mostraAlternativas();
+
+        // Adiciona evento ao botão de envio
+        document.getElementById('botaoEnviar').addEventListener('click', enviarAvaliacao);
+    </script>
+</body>
+</html>
